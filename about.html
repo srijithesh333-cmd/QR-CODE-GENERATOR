@@ -1,0 +1,69 @@
+﻿{% extends "base.html" %}
+
+{% block title %}About - QRVerse Smart QR Generation System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">About QRVerse</h1>
+    <p class="page-subtitle">Project Documentation & System Architecture Overview</p>
+  </div>
+</div>
+
+<div class="glass-card" style="margin-bottom: 2rem;">
+  <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--cyan), var(--blue)); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: var(--cyan-glow);">
+      <i class="fa-solid fa-graduation-cap" style="font-size: 32px; color: #000;"></i>
+    </div>
+    <div>
+      <h2 style="color: #fff; font-size: 1.5rem; font-weight: 800;">QR CODE GENERATOR - QR Verse</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+        CGB1121 - Python Programming Project &bull; Academic Year 2026 - 2027
+      </p>
+    </div>
+  </div>
+
+  <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase;">Submitted By</div>
+      <div style="font-size: 1.1rem; font-weight: 700; color: var(--cyan); margin-top: 4px;">MONESH C K</div>
+      <div style="font-size: 0.85rem; color: var(--text-muted);">Roll / Register: 927625BIT058</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase;">Supervisor & Guide</div>
+      <div style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-top: 4px;">Mrs. K. RANI M.E.</div>
+      <div style="font-size: 0.85rem; color: var(--text-muted);">Assistant Professor / IT</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase;">Institution</div>
+      <div style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 4px;">M. Kumarasamy College of Engineering</div>
+      <div style="font-size: 0.85rem; color: var(--text-muted);">Department of Information Technology, Karur</div>
+    </div>
+  </div>
+</div>
+
+<!-- Architecture & Methodology -->
+<div class="dashboard-grid">
+  <div class="glass-card">
+    <h3 style="font-size: 1.2rem; color: var(--cyan); margin-bottom: 0.75rem;"><i class="fa-solid fa-layer-group"></i> Architecture Modules</h3>
+    <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; color: var(--text-muted);">
+      <li><strong style="color: #fff;">4.1 Login Module:</strong> Secured access control with session authentication.</li>
+      <li><strong style="color: #fff;">4.2 Dashboard Module:</strong> Central control panel displaying real-time generation statistics and records summary.</li>
+      <li><strong style="color: #fff;">4.3 QR Generator Module:</strong> Multi-format engine encoding URLs, plain text, WiFi strings, email, and phone numbers.</li>
+      <li><strong style="color: #fff;">4.4 Live Preview Module:</strong> Reactive dual-state rendering with interactive visual feedback.</li>
+      <li><strong style="color: #fff;">4.5 Smart History & Records:</strong> SQLite-backed storage enabling instant exact QR retrieval.</li>
+    </ul>
+  </div>
+
+  <div class="glass-card">
+    <h3 style="font-size: 1.2rem; color: var(--cyan); margin-bottom: 0.75rem;"><i class="fa-solid fa-code"></i> Technology Stack</h3>
+    <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; color: var(--text-muted);">
+      <li><strong style="color: #fff;">Backend Framework:</strong> Python 3.14 + Flask 3.1</li>
+      <li><strong style="color: #fff;">QR Generation Engine:</strong> Python <code>qrcode</code> + Pillow (PIL)</li>
+      <li><strong style="color: #fff;">Database:</strong> SQLite3 with automatic schema migration & deduplication</li>
+      <li><strong style="color: #fff;">Frontend:</strong> HTML5, CSS3 Glassmorphism, Vanilla JS & QRCode.js</li>
+      <li><strong style="color: #fff;">Security:</strong> Password hashing with PBKDF2 via Werkzeug</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

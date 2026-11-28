@@ -1,0 +1,75 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Support - QRVerse Smart QR Generation System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Help & Support</h1>
+    <p class="page-subtitle">Frequently asked questions and technical assistance for QRVerse.</p>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <!-- FAQs -->
+  <div class="glass-card" style="grid-column: span 2;">
+    <h3 style="font-size: 1.25rem; color: var(--cyan); margin-bottom: 1.25rem;">
+      <i class="fa-solid fa-circle-question"></i> Frequently Asked Questions
+    </h3>
+
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 10px; border-left: 3px solid var(--cyan);">
+        <h4 style="color: #fff; margin-bottom: 6px;">How do mobile phones scan the Wi-Fi QR codes?</h4>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          QRVerse encodes the Wi-Fi credentials into the official WPA/WPA2 standard format (<code>WIFI:T:WPA;S:Network;P:Password;;</code>). When scanned by an iPhone or Android camera, a popup will automatically appear asking <em>"Join Network"</em> without having to manually type the password.
+        </p>
+      </div>
+
+      <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 10px; border-left: 3px solid var(--cyan);">
+        <h4 style="color: #fff; margin-bottom: 6px;">How does the Smart Exact Match feature work?</h4>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Every QR code generated is cataloged in the SQLite database. If you or any user enters the same URL or text string in the generator or search bar, QRVerse immediately surfaces the exact previously generated QR code, eliminating redundant computation and enabling instant download.
+        </p>
+      </div>
+
+      <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 10px; border-left: 3px solid var(--cyan);">
+        <h4 style="color: #fff; margin-bottom: 6px;">Can I customize QR code colors while keeping it scannable?</h4>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Yes! QRVerse uses high-contrast error correction (Level M / H). For best readability across all mobile camera lenses, always ensure high contrast between the dark foreground dots and the light background.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Form -->
+  <div class="glass-card">
+    <h3 style="font-size: 1.25rem; color: #fff; margin-bottom: 1rem;">
+      <i class="fa-solid fa-paper-plane" style="color: var(--cyan);"></i> Contact Project Team
+    </h3>
+
+    {% if message_sent %}
+      <div class="flash-message flash-success">
+        <span>Message sent successfully! The project team will respond shortly.</span>
+      </div>
+    {% endif %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Your Name</label>
+        <input type="text" class="form-control" placeholder="Enter your name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Subject</label>
+        <input type="text" class="form-control" placeholder="Inquiry or suggestion" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Message</label>
+        <textarea class="form-control" rows="4" placeholder="How can we help you?" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        Submit Message
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

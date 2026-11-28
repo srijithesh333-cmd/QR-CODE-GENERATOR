@@ -1,0 +1,98 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}QRVerse - Smart QR Generation System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="{{ url_for('dashboard') if user else url_for('signin') }}" class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-qrcode"></i></div>
+      <div class="brand-name">QRVerse</div>
+    </a>
+
+    {% if user %}
+    <ul class="nav-links">
+      <li><a href="{{ url_for('dashboard') }}" class="{% if request.path == url_for('dashboard') %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+      <li><a href="{{ url_for('generator') }}" class="{% if request.path == url_for('generator') %}active{% endif %}"><i class="fa-solid fa-bolt"></i> Generator</a></li>
+      <li>
+        <a href="{{ url_for('records') }}" class="{% if request.path == url_for('records') %}active{% endif %}">
+          <i class="fa-solid fa-database"></i> Records
+          <span class="badge-count" id="nav-total-count">{{ stats.total_count if stats else 0 }}</span>
+        </a>
+      </li>
+      <li><a href="{{ url_for('about') }}" class="{% if request.path == url_for('about') %}active{% endif %}"><i class="fa-solid fa-circle-info"></i> About</a></li>
+      <li><a href="{{ url_for('support') }}" class="{% if request.path == url_for('support') %}active{% endif %}"><i class="fa-solid fa-headset"></i> Support</a></li>
+    </ul>
+
+    <div class="nav-user">
+      <span class="user-tag"><i class="fa-regular fa-user"></i> {{ user }}</span>
+      <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+    </div>
+    {% else %}
+    <ul class="nav-links">
+      <li><a href="{{ url_for('about') }}"><i class="fa-solid fa-circle-info"></i> About</a></li>
+      <li><a href="{{ url_for('support') }}"><i class="fa-solid fa-headset"></i> Support</a></li>
+      <li><a href="{{ url_for('signin') }}" class="btn btn-primary btn-sm">Sign In</a></li>
+    </ul>
+    {% endif %}
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+              <span>{{ message }}</span>
+              <button onclick="this.parentElement.remove()" style="background:none;border:none;color:inherit;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- QR Inspection Modal -->
+  <div id="qr-view-modal" class="modal-overlay" onclick="if(event.target === this) closeQrModal()">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeQrModal()">&times;</button>
+      <h3 style="margin-bottom: 1rem; color: var(--cyan);"><i class="fa-solid fa-qrcode"></i> Exact QR Code Record</h3>
+      <div style="background: #ffffff; padding: 12px; border-radius: 12px; display: inline-block; margin-bottom: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+        <img id="modal-qr-img" src="" alt="QR Code" style="width: 220px; height: 220px; object-fit: contain; display: block;">
+      </div>
+      <div style="margin-bottom: 1rem; text-align: left; background: rgba(0,0,0,0.25); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase;">Encoded Payload</div>
+        <div id="modal-qr-payload" style="font-size: 0.9rem; word-break: break-all; color: #fff; margin-top: 4px; font-family: monospace;"></div>
+        <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.8rem; color: var(--text-muted);">
+          <span>Type: <strong id="modal-qr-type" style="color: var(--cyan);"></strong></span>
+          <span>Created: <span id="modal-qr-date"></span></span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <a id="modal-download-btn" href="#" class="btn btn-primary" download><i class="fa-solid fa-download"></i> Download PNG</a>
+        <button class="btn btn-secondary" onclick="closeQrModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div><strong>QRVerse</strong> - Smart QR Generation System &bull; CGB1121 Python Programming</div>
+    <div style="margin-top: 4px; font-size: 0.75rem;">Department of Information Technology &bull; M. Kumarasamy College of Engineering (Autonomous)</div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='js/qrcode.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

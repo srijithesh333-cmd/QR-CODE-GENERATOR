@@ -1,0 +1,207 @@
+﻿{% extends "base.html" %}
+
+{% block title %}QR Records & History - QRVerse{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">QR Code Records & History</h1>
+    <p class="page-subtitle">Track, filter, and instantly retrieve exact QR codes for any URL or text.</p>
+  </div>
+  <a href="{{ url_for('generator') }}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Generate New QR
+  </a>
+</div>
+
+<!-- Stats Counter & Breakdown -->
+<div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2rem;">
+  <div class="glass-card" style="padding: 1.25rem;">
+    <div style="font-size: 0.85rem; color: var(--text-muted);">Total Created</div>
+    <div style="font-size: 2rem; font-weight: 800; color: var(--cyan); margin-top: 4px;" id="records-total-count">{{ stats.total_count }}</div>
+  </div>
+  <div class="glass-card" style="padding: 1.25rem;">
+    <div style="font-size: 0.85rem; color: #60a5fa;"><i class="fa-solid fa-link"></i> URLs</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #fff; margin-top: 4px;">{{ stats.type_counts.get('url', 0) }}</div>
+  </div>
+  <div class="glass-card" style="padding: 1.25rem;">
+    <div style="font-size: 0.85rem; color: #c084fc;"><i class="fa-solid fa-align-left"></i> Plain Text</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #fff; margin-top: 4px;">{{ stats.type_counts.get('text', 0) }}</div>
+  </div>
+  <div class="glass-card" style="padding: 1.25rem;">
+    <div style="font-size: 0.85rem; color: #34d399;"><i class="fa-solid fa-wifi"></i> Wi-Fi</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #fff; margin-top: 4px;">{{ stats.type_counts.get('wifi', 0) }}</div>
+  </div>
+  <div class="glass-card" style="padding: 1.25rem;">
+    <div style="font-size: 0.85rem; color: #fbbf24;"><i class="fa-solid fa-envelope"></i> Email & Phone</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #fff; margin-top: 4px;">{{ stats.type_counts.get('email', 0) + stats.type_counts.get('phone', 0) }}</div>
+  </div>
+</div>
+
+<!-- Search & Exact Lookup Bar -->
+<div class="glass-card" style="margin-bottom: 2rem;">
+  <form method="GET" action="{{ url_for('records') }}" style="display: flex; gap: 12px; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 260px; position: relative;">
+      <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search or enter exact URL / text to get its QR code..." style="padding-left: 40px; font-size: 1rem;">
+      <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-dim);"></i>
+    </div>
+
+    <select name="type" class="form-control" style="width: auto; min-width: 140px;">
+      <option value="all" {% if filter_type == 'all' %}selected{% endif %}>All Types</option>
+      <option value="url" {% if filter_type == 'url' %}selected{% endif %}>URL</option>
+      <option value="text" {% if filter_type == 'text' %}selected{% endif %}>Text</option>
+      <option value="wifi" {% if filter_type == 'wifi' %}selected{% endif %}>WiFi</option>
+      <option value="email" {% if filter_type == 'email' %}selected{% endif %}>Email</option>
+      <option value="phone" {% if filter_type == 'phone' %}selected{% endif %}>Phone</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">
+      <i class="fa-solid fa-filter"></i> Search & Retrieve
+    </button>
+
+    {% if search_query or filter_type != 'all' %}
+      <a href="{{ url_for('records') }}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Exact Match Highlight Section if Found -->
+{% if exact_match %}
+<div class="glass-card" style="margin-bottom: 2rem; border: 2px solid var(--cyan); background: linear-gradient(135deg, rgba(0, 245, 255, 0.08), rgba(18, 28, 54, 0.85));">
+  <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
+    <span style="background: var(--cyan); color: #000; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
+      <i class="fa-solid fa-bullseye"></i> EXACT MATCH RETRIEVED
+    </span>
+    <span style="color: var(--text-muted); font-size: 0.85rem;">Generated on {{ exact_match.created_at }}</span>
+  </div>
+
+  <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+    <div style="background: #ffffff; padding: 10px; border-radius: 12px; width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+      <img src="{{ url_for('static', filename='qrcodes/' + exact_match.filename) }}" alt="Exact QR Match" style="width: 100%; height: 100%; object-fit: contain;">
+    </div>
+    <div style="flex: 1; min-width: 250px;">
+      <div style="margin-bottom: 8px;">
+        <span class="type-tag type-{{ exact_match.qr_type }}">{{ exact_match.qr_type }}</span>
+        <span style="font-size: 0.85rem; color: var(--text-dim); margin-left: 8px;">Record #{{ exact_match.id }}</span>
+      </div>
+      <div style="font-size: 1.05rem; font-weight: 700; color: #fff; word-break: break-all; margin-bottom: 8px; font-family: monospace;">
+        {{ exact_match.payload }}
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+        <a href="{{ url_for('static', filename='qrcodes/' + exact_match.filename) }}" download="Exact_QR_{{ exact_match.id }}.png" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-download"></i> Download Exact PNG
+        </a>
+        <button onclick="openQrModal('{{ url_for('static', filename='qrcodes/' + exact_match.filename) }}', '{{ exact_match.payload | e }}', '{{ exact_match.qr_type }}', '{{ exact_match.created_at }}')" class="btn btn-secondary btn-sm">
+          <i class="fa-solid fa-expand"></i> Inspect / Scan Fullscreen
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Records Table -->
+<div class="glass-card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+    <h3 style="font-size: 1.15rem; font-weight: 700;">
+      <i class="fa-solid fa-table-list"></i> Saved QR Codes ({{ records | length }})
+    </h3>
+    <button onclick="exportRecordsToJSON()" class="btn btn-secondary btn-sm">
+      <i class="fa-solid fa-file-export"></i> Export JSON
+    </button>
+  </div>
+
+  {% if records %}
+    <div class="records-table-container">
+      <table class="table" id="records-main-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>QR Code</th>
+            <th>Type</th>
+            <th>Payload / Encoded Data</th>
+            <th>Colors</th>
+            <th>Created</th>
+            <th style="text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr id="row-rec-{{ r.id }}">
+            <td style="color: var(--text-dim); font-size: 0.85rem;">#{{ r.id }}</td>
+            <td>
+              <div class="qr-thumb" onclick="openQrModal('{{ url_for('static', filename='qrcodes/' + r.filename) }}', '{{ r.payload | e }}', '{{ r.qr_type }}', '{{ r.created_at }}')">
+                <img src="{{ url_for('static', filename='qrcodes/' + r.filename) }}" alt="QR Thumbnail">
+              </div>
+            </td>
+            <td>
+              <span class="type-tag type-{{ r.qr_type }}">{{ r.qr_type }}</span>
+            </td>
+            <td style="max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              <code style="color: #cbd5e1;">{{ r.payload }}</code>
+            </td>
+            <td>
+              <div style="display: flex; gap: 4px; align-items: center;">
+                <span style="width: 14px; height: 14px; border-radius: 50%; background: {{ r.fill_color }}; border: 1px solid #fff;" title="Fill"></span>
+                <span style="width: 14px; height: 14px; border-radius: 50%; background: {{ r.back_color }}; border: 1px solid #fff;" title="Background"></span>
+              </div>
+            </td>
+            <td style="color: var(--text-muted); font-size: 0.82rem;">{{ r.created_at }}</td>
+            <td style="text-align: right;">
+              <a href="{{ url_for('static', filename='qrcodes/' + r.filename) }}" download="QRVerse_{{ r.qr_type }}_{{ r.id }}.png" class="btn btn-secondary btn-sm" title="Download">
+                <i class="fa-solid fa-download"></i>
+              </a>
+              <button onclick="openQrModal('{{ url_for('static', filename='qrcodes/' + r.filename) }}', '{{ r.payload | e }}', '{{ r.qr_type }}', '{{ r.created_at }}')" class="btn btn-secondary btn-sm" title="View Full">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+              <button onclick="deleteRecord({{ r.id }}, 'row-rec-{{ r.id }}')" class="btn btn-danger-subtle btn-sm" title="Delete">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+      <i class="fa-solid fa-magnifying-glass" style="font-size: 2.5rem; margin-bottom: 0.75rem; color: var(--text-dim);"></i>
+      <p>No matching QR codes found.</p>
+      {% if search_query %}
+        <p style="margin-top: 6px; font-size: 0.85rem;">Would you like to generate this as a new QR code?</p>
+        <a href="{{ url_for('generator') }}" class="btn btn-primary" style="margin-top: 1rem;">Generate Now</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function exportRecordsToJSON() {
+    const table = document.getElementById("records-main-table");
+    if (!table) return;
+    const rows = table.querySelectorAll("tbody tr");
+    const exportData = [];
+
+    rows.forEach(tr => {
+      const cells = tr.querySelectorAll("td");
+      if (cells.length >= 6) {
+        exportData.push({
+          id: cells[0].innerText.trim(),
+          type: cells[2].innerText.trim(),
+          payload: cells[3].innerText.trim(),
+          created_at: cells[5].innerText.trim()
+        });
+      }
+    });
+
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `QRVerse_Records_Export_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+{% endblock %}

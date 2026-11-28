@@ -1,0 +1,184 @@
+﻿{% extends "base.html" %}
+
+{% block title %}QR Generator - QRVerse Smart QR Generation System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">QR Generator Workspace</h1>
+    <p class="page-subtitle">Configure, live preview, and generate smart scannable QR codes.</p>
+  </div>
+  <a href="{{ url_for('records') }}" class="btn btn-secondary">
+    <i class="fa-solid fa-clock-rotate-left"></i> View Records (<span id="records-counter-badge">{{ stats.total_count }}</span>)
+  </a>
+</div>
+
+<!-- 3-Panel Generator Workspace matching Figures 5.3 & 5.4 -->
+<div class="generator-workspace">
+
+  <!-- ============================================== -->
+  <!-- PANEL 1 (LEFT): FORM CONTROLS -->
+  <!-- ============================================== -->
+  <div class="glass-card">
+    <div class="panel-header">
+      <span class="panel-title"><i class="fa-solid fa-sliders" style="color: var(--cyan);"></i> QR Generator</span>
+      <span style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Module 4.3</span>
+    </div>
+
+    <!-- Smart exact match detected notification -->
+    <div id="exact-match-alert" class="exact-match-alert" style="display: none;">
+      <div>
+        <div id="exact-match-text">Exact match found in your records!</div>
+      </div>
+      <button type="button" id="exact-match-action" class="btn btn-primary btn-sm" style="font-size: 0.75rem; padding: 4px 8px;">
+        Load Saved
+      </button>
+    </div>
+
+    <!-- Category Selector Pills -->
+    <label class="form-label">Data Format</label>
+    <div class="type-pills">
+      <button type="button" class="type-pill active" data-type="url"><i class="fa-solid fa-link"></i> URL</button>
+      <button type="button" class="type-pill" data-type="text"><i class="fa-solid fa-align-left"></i> Text</button>
+      <button type="button" class="type-pill" data-type="wifi"><i class="fa-solid fa-wifi"></i> Wi-Fi</button>
+      <button type="button" class="type-pill" data-type="email"><i class="fa-solid fa-envelope"></i> Email</button>
+      <button type="button" class="type-pill" data-type="phone"><i class="fa-solid fa-phone"></i> Phone</button>
+    </div>
+
+    <form id="qr-generator-form">
+      <input type="hidden" name="qr_type" id="qr_type" value="url">
+
+      <!-- Dynamic inputs container populated by main.js -->
+      <div id="dynamic-fields">
+        <!-- Default URL template -->
+        <div class="form-group">
+          <label class="form-label">Target Website URL</label>
+          <input type="text" name="url" id="input_primary" class="form-control" placeholder="e.g. www.spotify.com or https://example.com" value="www.spotify.com" required autocomplete="off">
+        </div>
+      </div>
+
+      <!-- Color Pickers -->
+      <label class="form-label">Color Customization</label>
+      <div class="color-settings">
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-dim); display: block; margin-bottom: 4px;">Fill (QR Dots)</span>
+          <div class="color-input-wrapper">
+            <input type="color" id="fill_color" name="fill_color" value="#000000">
+            <span style="font-size: 0.85rem; font-family: monospace;">#000000</span>
+          </div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-dim); display: block; margin-bottom: 4px;">Background</span>
+          <div class="color-input-wrapper">
+            <input type="color" id="back_color" name="back_color" value="#ffffff">
+            <span style="font-size: 0.85rem; font-family: monospace;">#ffffff</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generate Button -->
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 1rem;">
+        <i class="fa-solid fa-bolt"></i> Generate & Save QR
+      </button>
+    </form>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- PANEL 2 (CENTER): LIVE PREVIEW / RADAR (MODULE 4.4) -->
+  <!-- ============================================== -->
+  <div class="glass-card preview-center-panel">
+    <div class="panel-header" style="width: 100%;">
+      <span class="panel-title"><i class="fa-solid fa-eye" style="color: var(--cyan);"></i> Live Preview</span>
+      <span style="font-size: 0.75rem; color: var(--text-dim);">Real-Time</span>
+    </div>
+
+    <!-- Idle state when empty -->
+    <div id="preview-idle-state" style="display: none; padding: 2rem 1rem;">
+      <div class="radar-orb">
+        <div class="radar-circle"></div>
+        <div class="radar-circle"></div>
+        <div class="radar-circle"></div>
+        <div class="radar-core"></div>
+      </div>
+      <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 6px;">Enter data to begin</h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem;">Interactive preview updates continuously as you type.</p>
+    </div>
+
+    <!-- Transmitting & Dynamic QR State -->
+    <div id="preview-transmitting-state" style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%;">
+      
+      <!-- Interactive instant canvas container -->
+      <div class="live-preview-box" id="live-preview-target"></div>
+      
+      <div style="margin-top: 1.25rem; display: flex; align-items: center; gap: 8px; color: var(--cyan); font-size: 0.85rem;">
+        <span class="pulse-dot" style="width: 8px; height: 8px; background: var(--cyan); border-radius: 50%; display: inline-block; box-shadow: 0 0 8px var(--cyan);"></span>
+        <span>Interactive Live Preview Active</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- PANEL 3 (RIGHT): QR OUTPUT & DOWNLOAD (FIGURE 5.4) -->
+  <!-- ============================================== -->
+  <div class="glass-card qr-output-card">
+    <div class="panel-header" style="width: 100%;">
+      <span class="panel-title"><i class="fa-solid fa-qrcode" style="color: var(--cyan);"></i> QR Output</span>
+      <span style="font-size: 0.75rem; color: var(--text-dim);">High Resolution</span>
+    </div>
+
+    <!-- Initial Placeholder before generation -->
+    <div id="output-placeholder" style="padding: 2rem 1rem; text-align: center; color: var(--text-muted);">
+      <div style="width: 160px; height: 160px; border: 2px dashed var(--border-color); border-radius: 12px; margin: 0 auto 1.25rem; display: flex; align-items: center; justify-content: center;">
+        <i class="fa-solid fa-arrow-left" style="font-size: 2rem; color: var(--text-dim);"></i>
+      </div>
+      <p style="font-size: 0.9rem;">Click <strong>Generate & Save QR</strong> to produce the final verified scannable file.</p>
+    </div>
+
+    <!-- Output Ready (Shows generated QR & Download buttons) -->
+    <div id="output-result" style="display: none; flex-direction: column; align-items: center; width: 100%;">
+      <div class="output-qr-image-wrapper">
+        <img id="output-qr-img" src="" alt="Generated QR Code">
+      </div>
+
+      <div class="output-meta">
+        <div style="font-size: 0.78rem; color: var(--text-dim); text-transform: uppercase;">Encoded Payload</div>
+        <div id="output-payload-preview" style="font-size: 0.85rem; color: var(--text-muted); word-break: break-all; margin-top: 4px; font-family: monospace; max-height: 50px; overflow-y: auto;"></div>
+      </div>
+
+      <div class="output-actions">
+        <a id="download-qr-btn" href="#" class="btn btn-primary" download="qr_code.png">
+          <i class="fa-solid fa-download"></i> Download PNG
+        </a>
+        <button type="button" onclick="copyPayloadToClipboard()" class="btn btn-secondary">
+          <i class="fa-regular fa-copy"></i> Copy Data Payload
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function copyPayloadToClipboard() {
+    const text = document.getElementById("output-payload-preview").innerText;
+    if (text) {
+      navigator.clipboard.writeText(text).then(() => {
+        window.showToast("Copied to clipboard!", "success");
+      });
+    }
+  }
+
+  // Pre-trigger live preview on page load
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      const input = document.getElementById("input_primary");
+      if (input) {
+        input.dispatchEvent(new Event("input"));
+      }
+    }, 150);
+  });
+</script>
+{% endblock %}

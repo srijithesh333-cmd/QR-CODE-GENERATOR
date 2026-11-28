@@ -1,0 +1,213 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Dashboard - QRVerse Smart QR Generation System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Control Dashboard</h1>
+    <p class="page-subtitle">Welcome back, <strong>{{ user }}</strong>. Monitor, create, and search your smart QR codes.</p>
+  </div>
+  <a href="{{ url_for('generator') }}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Create New QR
+  </a>
+</div>
+
+<!-- Main 3 Cards matching Figure 5.2 -->
+<div class="dashboard-grid">
+  
+  <!-- Stats Card (Figure 5.2) -->
+  <div class="glass-card stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Stats 📊</span>
+      <i class="fa-solid fa-chart-simple stat-icon"></i>
+    </div>
+    <div class="stat-value" id="dashboard-total-count">{{ stats.total_count }}</div>
+    <div class="stat-desc">
+      Total QR Codes Generated
+    </div>
+    <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; font-size: 0.85rem;">
+      <span style="color: var(--text-dim);">Last Generated Type:</span>
+      <span style="color: var(--cyan); font-weight: 700; text-transform: uppercase;">{{ stats.last_qr_type }}</span>
+    </div>
+  </div>
+
+  <!-- Generator Card (Figure 5.2) -->
+  <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 1px solid rgba(0, 245, 255, 0.2);">
+    <div>
+      <div style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 0.75rem;">
+        <span style="font-weight: 700; font-size: 1.15rem; color: #fff;">Generator ⚡</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem;">
+        Fast multi-format generation with real-time live preview and high-res vector output.
+      </p>
+    </div>
+    <a href="{{ url_for('generator') }}" class="btn btn-primary" style="width: 100%;">
+      <i class="fa-solid fa-bolt"></i> Open Generator
+    </a>
+  </div>
+
+  <!-- Features Card (Figure 5.2) -->
+  <div class="glass-card">
+    <div style="font-weight: 700; font-size: 1.15rem; color: #fff; margin-bottom: 1rem;">
+      Supported Features
+    </div>
+    <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
+      <li style="color: #60a5fa;"><i class="fa-solid fa-check" style="color: var(--cyan); margin-right: 8px;"></i> ✓ URL QR</li>
+      <li style="color: #34d399;"><i class="fa-solid fa-check" style="color: var(--cyan); margin-right: 8px;"></i> ✓ WiFi QR</li>
+      <li style="color: #fbbf24;"><i class="fa-solid fa-check" style="color: var(--cyan); margin-right: 8px;"></i> ✓ Email QR</li>
+      <li style="color: #f472b6;"><i class="fa-solid fa-check" style="color: var(--cyan); margin-right: 8px;"></i> ✓ Phone QR</li>
+      <li style="color: #c084fc;"><i class="fa-solid fa-check" style="color: var(--cyan); margin-right: 8px;"></i> ✓ Plain Text QR</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- Smart Exact QR Search Box -->
+<div class="glass-card" style="margin-bottom: 2rem; border-color: rgba(0, 245, 255, 0.25);">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+    <div>
+      <h3 style="font-size: 1.15rem; color: var(--cyan);"><i class="fa-solid fa-magnifying-glass"></i> Smart Exact QR Lookup</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">Enter any URL or text to immediately retrieve its exact saved QR code.</p>
+    </div>
+    <a href="{{ url_for('records') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-table-list"></i> View All Records ({{ stats.total_count }})</a>
+  </div>
+
+  <div style="display: flex; gap: 10px;">
+    <input type="text" id="dashboard-search-input" class="form-control" placeholder="Type URL or text to get exact QR code..." style="font-size: 1rem;">
+    <button type="button" onclick="performExactLookup()" class="btn btn-primary" style="white-space: nowrap;">
+      <i class="fa-solid fa-crosshairs"></i> Find Exact QR
+    </button>
+  </div>
+
+  <!-- Exact match result display area -->
+  <div id="lookup-result-box" style="display: none; margin-top: 1.25rem; padding: 1.25rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid var(--border-color);">
+    <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+      <div style="background: #fff; padding: 8px; border-radius: 10px; width: 110px; height: 110px; display: flex; align-items: center; justify-content: center;">
+        <img id="lookup-qr-img" src="" alt="Exact QR Code" style="width: 100%; height: 100%; object-fit: contain;">
+      </div>
+      <div style="flex: 1; min-width: 200px;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+          <span id="lookup-badge" class="type-tag type-url">URL</span>
+          <span style="font-size: 0.8rem; color: var(--text-dim);" id="lookup-date"></span>
+        </div>
+        <div style="font-size: 0.95rem; font-weight: 600; color: #fff; margin-bottom: 6px; word-break: break-all;" id="lookup-payload"></div>
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <a id="lookup-download-btn" href="#" class="btn btn-primary btn-sm" download><i class="fa-solid fa-download"></i> Download PNG</a>
+          <button type="button" onclick="inspectLookupQr()" class="btn btn-secondary btn-sm"><i class="fa-solid fa-expand"></i> Inspect Full</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="lookup-empty-box" style="display: none; margin-top: 1rem; color: var(--text-dim); font-size: 0.85rem;">
+    <i class="fa-solid fa-circle-question"></i> No QR code found for this input. <a href="{{ url_for('generator') }}" style="color: var(--cyan);">Generate it now &rarr;</a>
+  </div>
+</div>
+
+<!-- Recent Records Table -->
+<div class="glass-card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+    <h3 style="font-size: 1.15rem; font-weight: 700;"><i class="fa-solid fa-clock-rotate-left"></i> Recent QR Code Records</h3>
+    <a href="{{ url_for('records') }}" style="color: var(--cyan); text-decoration: none; font-size: 0.85rem; font-weight: 600;">Full History &rarr;</a>
+  </div>
+
+  {% if stats.recent_records %}
+    <div class="records-table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Preview</th>
+            <th>Type</th>
+            <th>Content / URL</th>
+            <th>Created Date</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in stats.recent_records %}
+          <tr id="row-rec-{{ r.id }}">
+            <td>
+              <div class="qr-thumb" onclick="openQrModal('{{ url_for('static', filename='qrcodes/' + r.filename) }}', '{{ r.payload | e }}', '{{ r.qr_type }}', '{{ r.created_at }}')">
+                <img src="{{ url_for('static', filename='qrcodes/' + r.filename) }}" alt="QR Thumbnail">
+              </div>
+            </td>
+            <td>
+              <span class="type-tag type-{{ r.qr_type }}">{{ r.qr_type }}</span>
+            </td>
+            <td style="max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              <code>{{ r.payload }}</code>
+            </td>
+            <td style="color: var(--text-muted); font-size: 0.85rem;">{{ r.created_at }}</td>
+            <td style="text-align: right;">
+              <a href="{{ url_for('static', filename='qrcodes/' + r.filename) }}" download="QRVerse_{{ r.qr_type }}_{{ r.id }}.png" class="btn btn-secondary btn-sm" title="Download">
+                <i class="fa-solid fa-download"></i>
+              </a>
+              <button onclick="deleteRecord({{ r.id }}, 'row-rec-{{ r.id }}')" class="btn btn-danger-subtle btn-sm" title="Delete">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+      <i class="fa-solid fa-qrcode" style="font-size: 2.5rem; margin-bottom: 0.75rem; color: var(--text-dim);"></i>
+      <p>No QR codes created yet.</p>
+      <a href="{{ url_for('generator') }}" class="btn btn-primary" style="margin-top: 1rem;">Create Your First QR Code</a>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let currentLookupRecord = null;
+
+  function performExactLookup() {
+    const q = document.getElementById("dashboard-search-input").value.trim();
+    if (!q) return;
+
+    fetch(`/api/lookup?q=${encodeURIComponent(q)}`)
+      .then(res => res.json())
+      .then(data => {
+        const resBox = document.getElementById("lookup-result-box");
+        const emptyBox = document.getElementById("lookup-empty-box");
+        if (data.found && data.record) {
+          currentLookupRecord = data.record;
+          emptyBox.style.display = "none";
+          resBox.style.display = "block";
+          document.getElementById("lookup-qr-img").src = data.record.image_url;
+          document.getElementById("lookup-payload").textContent = data.record.payload;
+          document.getElementById("lookup-date").textContent = "Created: " + data.record.created_at;
+          const badge = document.getElementById("lookup-badge");
+          badge.className = `type-tag type-${data.record.qr_type}`;
+          badge.textContent = data.record.qr_type.toUpperCase();
+          const dlBtn = document.getElementById("lookup-download-btn");
+          dlBtn.href = data.record.image_url;
+          dlBtn.download = `exact_${data.record.qr_type}_${data.record.id}.png`;
+        } else {
+          resBox.style.display = "none";
+          emptyBox.style.display = "block";
+        }
+      });
+  }
+
+  function inspectLookupQr() {
+    if (currentLookupRecord) {
+      openQrModal(
+        currentLookupRecord.image_url,
+        currentLookupRecord.payload,
+        currentLookupRecord.qr_type,
+        currentLookupRecord.created_at
+      );
+    }
+  }
+
+  document.getElementById("dashboard-search-input").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") performExactLookup();
+  });
+</script>
+{% endblock %}

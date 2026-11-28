@@ -1,0 +1,91 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Sign In - QRVerse Smart QR Generation System{% endblock %}
+
+{% block content %}
+<div style="min-height: 75vh; display: flex; align-items: center; justify-content: center;">
+  <div class="glass-card" style="width: 100%; max-width: 400px; text-align: center; border: 1px solid rgba(0, 245, 255, 0.2); box-shadow: 0 15px 45px rgba(0,0,0,0.6);">
+    
+    <!-- Header matching Figure 5.1 -->
+    <div style="margin-bottom: 1.8rem;">
+      <div style="width: 52px; height: 52px; background: linear-gradient(135deg, var(--cyan), var(--blue)); border-radius: 12px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; box-shadow: var(--cyan-glow);">
+        <i class="fa-solid fa-qrcode" style="font-size: 26px; color: #000;"></i>
+      </div>
+      <h1 style="color: var(--cyan); font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px;">QRVerse</h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">Smart QR Generation System</p>
+    </div>
+
+    <!-- Error message alert -->
+    {% if error %}
+      <div class="flash-message flash-danger" style="margin-bottom: 1.25rem;">
+        <span>{{ error }}</span>
+      </div>
+    {% endif %}
+
+    <!-- Form -->
+    <form method="POST" action="{{ url_for('register') if is_register else url_for('signin') }}">
+      
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <div style="position: relative;">
+          <input type="text" name="username" class="form-control" placeholder="Enter username" value="admin" required style="padding-left: 38px;">
+          <i class="fa-regular fa-user" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-dim);"></i>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div style="position: relative;">
+          <input type="password" id="login-password" name="password" class="form-control" placeholder="Enter password" value="1234" required style="padding-left: 38px; padding-right: 38px;">
+          <i class="fa-solid fa-lock" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-dim);"></i>
+          <button type="button" onclick="togglePasswordVisibility()" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-dim); cursor: pointer;">
+            <i id="toggle-pw-icon" class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      {% if is_register %}
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <div style="position: relative;">
+          <input type="password" name="confirm_password" class="form-control" placeholder="Re-enter password" required style="padding-left: 38px;">
+          <i class="fa-solid fa-shield-check" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-dim);"></i>
+        </div>
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem; margin-top: 0.5rem;">
+        {{ "Create Account" if is_register else "Login" }}
+      </button>
+
+    </form>
+
+    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color); font-size: 0.85rem; color: var(--text-muted);">
+      {% if is_register %}
+        Already have an account? <a href="{{ url_for('signin') }}" style="color: var(--cyan); text-decoration: none; font-weight: 600;">Sign In</a>
+      {% else %}
+        Need an account? <a href="{{ url_for('register') }}" style="color: var(--cyan); text-decoration: none; font-weight: 600;">Register here</a>
+      {% endif %}
+    </div>
+
+    <div style="margin-top: 1rem; background: rgba(0, 245, 255, 0.05); border: 1px dashed rgba(0, 245, 255, 0.2); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; color: var(--cyan);">
+      <i class="fa-solid fa-key"></i> Default Project Credentials: <strong>admin</strong> / <strong>1234</strong>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function togglePasswordVisibility() {
+    const pwInput = document.getElementById("login-password");
+    const icon = document.getElementById("toggle-pw-icon");
+    if (pwInput.type === "password") {
+      pwInput.type = "text";
+      icon.className = "fa-regular fa-eye-slash";
+    } else {
+      pwInput.type = "password";
+      icon.className = "fa-regular fa-eye";
+    }
+  }
+</script>
+{% endblock %}
